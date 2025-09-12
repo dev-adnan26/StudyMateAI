@@ -36,9 +36,19 @@ export async function generateChatResponse(
     });
 
     return response.choices[0].message.content || "I apologize, but I couldn't generate a response. Please try again.";
-  } catch (error) {
+  } catch (error: any) {
     console.error("OpenAI API Error:", error);
-    throw new Error("Failed to generate AI response. Please check your API key and try again.");
+    
+    // Handle specific OpenAI error types
+    if (error?.status === 429) {
+      throw new Error("OpenAI quota exceeded. Please check your billing and add credits to your OpenAI account at https://platform.openai.com/account/billing");
+    } else if (error?.status === 401) {
+      throw new Error("OpenAI API key is invalid. Please check your API key configuration.");
+    } else if (error?.status === 500) {
+      throw new Error("OpenAI service is temporarily unavailable. Please try again in a few minutes.");
+    }
+    
+    throw new Error("Failed to generate AI response. Please try again or check your OpenAI account.");
   }
 }
 

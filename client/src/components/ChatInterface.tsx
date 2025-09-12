@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { isUnauthorizedError } from '@/lib/authUtils';
 import { apiRequest } from '@/lib/queryClient';
+import DOMPurify from 'dompurify';
 import type { Message, Conversation } from '@shared/schema';
 
 interface ChatInterfaceProps {
@@ -83,9 +84,11 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
         }, 500);
         return;
       }
+      // Show the specific error message from the backend
+      const errorMessage = (error as Error).message || "Failed to send message. Please try again.";
       toast({
         title: "Error",
-        description: "Failed to send message. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     },
@@ -135,12 +138,15 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
 
   const formatMessage = (content: string) => {
     // Simple formatting for code blocks and emphasis
-    return content
+    const formatted = content
       .replace(/```([\s\S]*?)```/g, '<pre class="bg-muted p-3 rounded-lg overflow-x-auto text-sm my-2"><code>$1</code></pre>')
       .replace(/`([^`]+)`/g, '<code class="bg-muted px-1 py-0.5 rounded text-sm">$1</code>')
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
       .replace(/\n/g, '<br>');
+    
+    // Sanitize the HTML to prevent XSS attacks
+    return DOMPurify.sanitize(formatted);
   };
 
   if (!conversationId) {
