@@ -22,14 +22,14 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Fetch conversation details
-  const { data: conversation } = useQuery({
+  const { data: conversation } = useQuery<Conversation>({
     queryKey: ['/api/conversations', conversationId],
     enabled: !!conversationId && !!user,
     refetchInterval: false,
   });
 
   // Fetch messages for the conversation
-  const { data: messages, isLoading: messagesLoading, error } = useQuery({
+  const { data: messages, isLoading: messagesLoading, error } = useQuery<Message[]>({
     queryKey: ['/api/conversations', conversationId, 'messages'],
     enabled: !!conversationId && !!user,
     refetchInterval: false,
@@ -136,7 +136,7 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
   const formatMessage = (content: string) => {
     // Simple formatting for code blocks and emphasis
     return content
-      .replace(/```(.*?)```/gs, '<pre class="bg-muted p-3 rounded-lg overflow-x-auto text-sm my-2"><code>$1</code></pre>')
+      .replace(/```([\s\S]*?)```/g, '<pre class="bg-muted p-3 rounded-lg overflow-x-auto text-sm my-2"><code>$1</code></pre>')
       .replace(/`([^`]+)`/g, '<code class="bg-muted px-1 py-0.5 rounded text-sm">$1</code>')
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')

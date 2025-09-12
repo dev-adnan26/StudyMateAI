@@ -18,7 +18,7 @@ export default function Sidebar() {
   const [selectedSubject, setSelectedSubject] = useState('All');
   const [showSettings, setShowSettings] = useState(false);
 
-  const { data: conversations, isLoading: conversationsLoading, error } = useQuery({
+  const { data: conversations, isLoading: conversationsLoading, error } = useQuery<Conversation[]>({
     queryKey: ['/api/conversations', searchQuery, selectedSubject],
     enabled: !!user,
     refetchInterval: false,
