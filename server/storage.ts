@@ -65,10 +65,10 @@ export class DatabaseStorage implements IStorage {
 
   // Conversation operations
   async getConversations(userId: string, search?: string, subject?: string): Promise<Conversation[]> {
-    let query = db.select().from(conversations).where(eq(conversations.userId, userId));
+    const conditions = [eq(conversations.userId, userId)];
     
     if (search) {
-      query = query.where(
+      conditions.push(
         or(
           ilike(conversations.title, `%${search}%`),
           ilike(conversations.subject, `%${search}%`)
@@ -77,10 +77,14 @@ export class DatabaseStorage implements IStorage {
     }
     
     if (subject && subject !== "All") {
-      query = query.where(eq(conversations.subject, subject));
+      conditions.push(eq(conversations.subject, subject));
     }
     
-    return query.orderBy(desc(conversations.updatedAt));
+    return db
+      .select()
+      .from(conversations)
+      .where(and(...conditions))
+      .orderBy(desc(conversations.updatedAt));
   }
 
   async getConversation(id: string, userId: string): Promise<Conversation | undefined> {
