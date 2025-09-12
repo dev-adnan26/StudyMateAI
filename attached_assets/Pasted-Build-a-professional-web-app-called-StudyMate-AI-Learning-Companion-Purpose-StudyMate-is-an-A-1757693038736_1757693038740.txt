@@ -1,0 +1,129 @@
+Build a professional web app called StudyMate: AI Learning Companion.
+
+🎯 Purpose
+
+StudyMate is an AI agent designed to help students overcome procrastination, improve focus, and learn faster. It works like a personalized tutor + productivity coach, guiding users with advice, reminders, and clear explanations.
+
+🎨 Design & Branding
+
+Theme: Modern, dark mode first (Apple-inspired minimal design).
+
+Color Palette:
+
+Primary: Deep Indigo (#1a1a2e)
+
+Secondary: Electric Blue (#00aaff)
+
+Accent: Emerald Green (#2ecc71)
+
+Neutral: Light Gray (#d3d3d3)
+
+Logo: Futuristic glowing brain/tree hybrid with circuits (symbol of growth + intelligence).
+
+UI Style: Rounded cards, glowing hover effects, smooth transitions, subtle particle animations in background.
+
+Animations:
+
+Hover states on buttons (glow/shadow).
+
+Page transitions (fade/slide).
+
+Typing effect when AI responds.
+
+3D particle video background on landing page (dark cosmic theme, floating lights).
+
+🖥 Core Features
+
+Chat System
+
+Chat interface where users can talk with the AI.
+
+AI responds with typing animation + professional formatting.
+
+Previous chats auto-saved and can be re-opened from “History.”
+
+User Accounts & Authentication
+
+Full login/signup system with secure password hashing.
+
+OAuth login (Google option).
+
+Profile page with username, avatar, saved conversations.
+
+Database Integration
+
+Store all chats per user (MongoDB or PostgreSQL).
+
+Save timestamps, topics, and AI responses.
+
+History section allows filtering chats by subject (Math, Science, Productivity, etc.).
+
+Conversation Management
+
+Search bar to find old chats.
+
+Star/favorite important chats.
+
+Export conversations as PDF or TXT.
+
+AI Capabilities
+
+StudyMate acts as tutor + coach:
+
+Explains concepts in multiple ways.
+
+Generates examples, quizzes, and practice exercises.
+
+Helps break down assignments into steps.
+
+Offers productivity techniques (Pomodoro, reminders, motivational nudges).
+
+Personalization
+
+User can set learning goals (e.g., “Finish math homework by 9pm”).
+
+AI adapts tone: Friendly, Professional, or Casual.
+
+Streak counter + daily rewards to encourage returning.
+
+Additional Systems
+
+Notifications/reminders for study sessions.
+
+Dark/Light theme toggle.
+
+Settings page with preferences for AI style + focus reminders.
+
+Mobile responsive design.
+
+Professional Portfolio Polish
+
+Branded landing page with tagline: “Focus. Learn. Grow with AI.”
+
+Animated hero section with video background + CTA button (“Start Learning”).
+
+About page explaining mission + features.
+
+Contact form with database + email integration.
+
+📱 Technical Requirements
+
+Stack: React + Tailwind CSS + Node.js/Express + MongoDB/PostgreSQL.
+
+Hosting ready: code clean, modular, and production-ready.
+
+AI API placeholder (OpenAI/Gemini).
+
+Fully responsive across desktop + mobile.
+
+All assets (logo, colors, animations) consistent with branding.
+
+🔊 Audio & Feedback
+
+Subtle UI sounds (button click, notification chime).
+
+Optional voice output for AI replies.
+
+Smooth micro-interactions to make app feel premium.
+
+Goal: Deliver a ChatGPT/Gemini-style AI agent web app with professional Apple-like design, animations, login system, chat history, data saving, and portfolio-ready polish. It should look like a real startup product."
