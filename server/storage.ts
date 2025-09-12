@@ -68,12 +68,13 @@ export class DatabaseStorage implements IStorage {
     const conditions = [eq(conversations.userId, userId)];
     
     if (search) {
-      conditions.push(
-        or(
-          ilike(conversations.title, `%${search}%`),
-          ilike(conversations.subject, `%${search}%`)
-        )
+      const searchCondition = or(
+        ilike(conversations.title, `%${search}%`),
+        ilike(conversations.subject, `%${search}%`)
       );
+      if (searchCondition) {
+        conditions.push(searchCondition);
+      }
     }
     
     if (subject && subject !== "All") {
@@ -83,7 +84,7 @@ export class DatabaseStorage implements IStorage {
     return db
       .select()
       .from(conversations)
-      .where(and(...conditions))
+      .where(conditions.length > 1 ? and(...conditions) : conditions[0])
       .orderBy(desc(conversations.updatedAt));
   }
 
