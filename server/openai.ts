@@ -1,9 +1,8 @@
-import OpenAI from "openai";
+// DON'T DELETE THIS COMMENT - Using javascript_gemini blueprint
+import { GoogleGenAI } from "@google/genai";
 
-// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_KEY || process.env.API_KEY 
-});
+// Using Gemini 2.5 models as per blueprint instructions
+const gemini = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 export interface ChatMessage {
   role: "user" | "assistant" | "system";
@@ -25,30 +24,38 @@ export async function generateChatResponse(
   const systemPrompt = createSystemPrompt(tone, detailedExplanations);
   
   try {
-    const response = await openai.chat.completions.create({
-      model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025
-      messages: [
-        { role: "system", content: systemPrompt },
-        ...messages,
-      ],
-      temperature: 0.7,
-      max_tokens: 2000,
+    // Convert messages to Gemini format
+    const geminiMessages = messages.map(msg => ({
+      role: msg.role === "assistant" ? "model" : "user",
+      parts: [{ text: msg.content }]
+    }));
+
+    const response = await gemini.models.generateContent({
+      model: "gemini-2.5-flash", // Using newest Gemini model as per blueprint
+      config: {
+        systemInstruction: systemPrompt,
+        temperature: 0.7,
+        maxOutputTokens: 2000,
+      },
+      contents: geminiMessages,
     });
 
-    return response.choices[0].message.content || "I apologize, but I couldn't generate a response. Please try again.";
+    return response.text || "I apologize, but I couldn't generate a response. Please try again.";
   } catch (error: any) {
-    console.error("OpenAI API Error:", error);
+    console.error("Gemini API Error:", error);
     
-    // Handle specific OpenAI error types
-    if (error?.status === 429) {
-      throw new Error("OpenAI quota exceeded. Please check your billing and add credits to your OpenAI account at https://platform.openai.com/account/billing");
-    } else if (error?.status === 401) {
-      throw new Error("OpenAI API key is invalid. Please check your API key configuration.");
+    // Handle specific Gemini error types
+    if (error?.status === 429 || error?.message?.includes("quota")) {
+      throw new Error("Gemini quota exceeded. Please check your usage limits at https://aistudio.google.com");
+    } else if (error?.status === 401 || error?.message?.includes("API key")) {
+      throw new Error("Gemini API key is invalid. Please check your API key configuration.");
     } else if (error?.status === 500) {
-      throw new Error("OpenAI service is temporarily unavailable. Please try again in a few minutes.");
+      throw new Error("Gemini service is temporarily unavailable. Please try again in a few minutes.");
+    } else if (error?.status === 400 || error?.message?.includes("model")) {
+      throw new Error("Model not available. Please try again later.");
     }
     
-    throw new Error("Failed to generate AI response. Please try again or check your OpenAI account.");
+    throw new Error("Failed to generate AI response. Please try again or check your Gemini account.");
   }
 }
 
@@ -92,23 +99,17 @@ Always be encouraging, supportive, and focused on helping the student succeed.`;
 
 export async function generateConversationTitle(firstMessage: string): Promise<string> {
   try {
-    const response = await openai.chat.completions.create({
-      model: "gpt-5",
-      messages: [
-        {
-          role: "system",
-          content: "Generate a concise, descriptive title (max 6 words) for a study conversation based on the first message. The title should capture the main topic or subject. Respond with just the title, no quotes or extra formatting."
-        },
-        {
-          role: "user",
-          content: firstMessage
-        }
-      ],
-      temperature: 0.5,
-      max_tokens: 20,
+    const response = await gemini.models.generateContent({
+      model: "gemini-2.5-flash",
+      config: {
+        systemInstruction: "Generate a concise, descriptive title (max 6 words) for a study conversation based on the first message. The title should capture the main topic or subject. Respond with just the title, no quotes or extra formatting.",
+        temperature: 0.5,
+        maxOutputTokens: 20,
+      },
+      contents: firstMessage,
     });
 
-    return response.choices[0].message.content?.trim() || "Study Session";
+    return response.text?.trim() || "Study Session";
   } catch (error) {
     console.error("Error generating title:", error);
     return "Study Session";
@@ -117,23 +118,17 @@ export async function generateConversationTitle(firstMessage: string): Promise<s
 
 export async function categorizeMessage(message: string): Promise<string> {
   try {
-    const response = await openai.chat.completions.create({
-      model: "gpt-5",
-      messages: [
-        {
-          role: "system",
-          content: `Categorize this study-related message into one of these subjects: Mathematics, Physics, Chemistry, Biology, History, English, Computer Science, Psychology, Economics, Other. Respond with just the subject name.`
-        },
-        {
-          role: "user",
-          content: message
-        }
-      ],
-      temperature: 0.3,
-      max_tokens: 10,
+    const response = await gemini.models.generateContent({
+      model: "gemini-2.5-flash",
+      config: {
+        systemInstruction: "Categorize this study-related message into one of these subjects: Mathematics, Physics, Chemistry, Biology, History, English, Computer Science, Psychology, Economics, Other. Respond with just the subject name.",
+        temperature: 0.3,
+        maxOutputTokens: 10,
+      },
+      contents: message,
     });
 
-    return response.choices[0].message.content?.trim() || "Other";
+    return response.text?.trim() || "Other";
   } catch (error) {
     console.error("Error categorizing message:", error);
     return "Other";
