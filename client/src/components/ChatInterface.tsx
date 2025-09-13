@@ -137,13 +137,39 @@ export default function ChatInterface({ conversationId }: ChatInterfaceProps) {
   };
 
   const formatMessage = (content: string) => {
-    // Simple formatting for code blocks and emphasis
-    const formatted = content
-      .replace(/```([\s\S]*?)```/g, '<pre class="bg-muted p-3 rounded-lg overflow-x-auto text-sm my-2"><code>$1</code></pre>')
+    // Enhanced formatting for proper text display
+    let formatted = content
+      // First handle code blocks
+      .replace(/```([\s\S]*?)```/g, '<pre class="bg-muted p-3 rounded-lg overflow-x-auto text-sm my-4"><code>$1</code></pre>')
       .replace(/`([^`]+)`/g, '<code class="bg-muted px-1 py-0.5 rounded text-sm">$1</code>')
+      
+      // Handle headings with proper spacing
+      .replace(/### (.*?)(\n|$)/g, '<h3 class="text-lg font-semibold mt-6 mb-3">$1</h3>')
+      .replace(/## (.*?)(\n|$)/g, '<h2 class="text-xl font-semibold mt-6 mb-4">$1</h2>')
+      .replace(/# (.*?)(\n|$)/g, '<h1 class="text-2xl font-bold mt-6 mb-4">$1</h1>')
+      
+      // Handle emphasis
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      
+      // Handle lists
+      .replace(/^- (.*?)$/gm, '<li class="ml-4">• $1</li>')
+      .replace(/^(\d+)\. (.*?)$/gm, '<li class="ml-4">$1. $2</li>')
+      
+      // Handle paragraph breaks - double newlines become paragraphs
+      .replace(/\n\n+/g, '</p><p class="mb-4">')
       .replace(/\n/g, '<br>');
+    
+    // Wrap in paragraph tags if not already wrapped
+    if (!formatted.startsWith('<')) {
+      formatted = '<p class="mb-4">' + formatted;
+    }
+    if (!formatted.endsWith('>')) {
+      formatted = formatted + '</p>';
+    }
+    
+    // Clean up any empty paragraphs
+    formatted = formatted.replace(/<p class="mb-4"><\/p>/g, '');
     
     // Sanitize the HTML to prevent XSS attacks
     return DOMPurify.sanitize(formatted);
