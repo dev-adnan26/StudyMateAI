@@ -8,7 +8,7 @@ import { Link, useLocation } from 'wouter';
 import SettingsModal from './SettingsModal';
 import type { Conversation, User } from '@shared/schema';
 
-const subjects = ['All', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'History', 'English', 'Computer Science', 'Psychology', 'Economics', 'Other'];
+const subjects = ['All', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'History', 'English', 'Sanskrit', 'French', 'Computer Science', 'Psychology', 'Economics', 'Other'];
 
 export default function Sidebar() {
   const [location, navigate] = useLocation();
@@ -20,6 +20,20 @@ export default function Sidebar() {
 
   const { data: conversations, isLoading: conversationsLoading, error } = useQuery<Conversation[]>({
     queryKey: ['/api/conversations', searchQuery, selectedSubject],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (searchQuery) params.append('search', searchQuery);
+      if (selectedSubject && selectedSubject !== 'All') params.append('subject', selectedSubject);
+      
+      const url = `/api/conversations${params.toString() ? '?' + params.toString() : ''}`;
+      const response = await fetch(url, { credentials: 'include' });
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch conversations');
+      }
+      
+      return response.json();
+    },
     enabled: !!user,
     refetchInterval: false,
   });
