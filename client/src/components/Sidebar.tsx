@@ -225,7 +225,7 @@ export default function Sidebar() {
                       </p>
                     )}
                     <span className="text-xs text-muted-foreground">
-                      {formatTimeAgo(conversation.updatedAt!)}
+                      {formatTimeAgo(conversation.updatedAt!.toString())}
                     </span>
                   </Link>
                 );
